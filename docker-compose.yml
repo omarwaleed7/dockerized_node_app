@@ -1,0 +1,48 @@
+services:
+  # MongoDB service
+  mongo_db:
+    image: "mongo"
+    container_name: "mongo_db"
+    ports:
+      - "27017:27017"
+    volumes:
+      - db_data:/data/db
+    networks:
+      - users_app_network
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
+
+  # Node.js service
+  node_app:
+    build: ./src
+    image: "users_project_node_app:latest"
+    container_name: "node_app"
+    ports:
+      - 3000:3000
+    networks:
+      - users_app_network
+    volumes:
+      - "./src:/app"
+    tty: true
+    stdin_open: true
+    depends_on:
+      - mongo_db
+    restart: unless-stopped
+
+  # Utility container for Node.js tasks
+  node_utility:
+    image: "node:alpine"
+    container_name: "node_utility"
+    volumes:
+      - ./src:/app
+    working_dir: /app
+
+# Volumes for persistent data
+volumes:
+  db_data:
+
+# Networks for container communication
+networks:
+  users_app_network:
+    driver: bridge
